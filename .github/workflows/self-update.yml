@@ -23,15 +23,6 @@ jobs:
           GH_SELF_UPDATE_TOKEN: ${{ secrets.GH_SELF_UPDATE_TOKEN }}
           GH_TOKEN: ${{ github.token }}
 
-      - name: get upstream repo
-        id: upstream
-        run: |
-          upstream="$(gh api /repos/"$REPO" | jq -er .parent.clone_url)"
-          echo "upstream=$upstream" >> "$GITHUB_OUTPUT"
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-
       - name: configure git
         run: |
           git config --global user.name "github-actions[bot]"
@@ -48,7 +39,8 @@ jobs:
           git remote add upstream "$UPSTREAM"
           git fetch upstream HEAD:upstream/HEAD
         env:
-          UPSTREAM: ${{ steps.upstream.outputs.upstream }}
+          # A copy, not a fork (GitHub disables Actions on forks): no .parent to ask.
+          UPSTREAM: https://github.com/Defelo/nixpkgs-review-gha.git
 
       - name: rebase
         run: git rebase upstream/HEAD
